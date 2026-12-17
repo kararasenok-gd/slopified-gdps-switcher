@@ -1,4 +1,4 @@
-name: Build Geode Mod
+name: Build GDPS Switcher
 
 on:
   workflow_dispatch:
@@ -6,61 +6,72 @@ on:
       build_type:
         description: 'Build Type'
         required: true
-        default: 'debug'
+        default: 'release'
         type: choice
         options:
           - release
           - debug
+      server_api_tag:
+        description: 'Server API release tag; defaults to SERVER_API_TAG or 5.0.0'
+        required: false
+        type: string
   push:
     branches:
       - "**"
 
-      
+permissions:
+  contents: read
+
 jobs:
   build:
+    name: GDPS Switcher (${{ matrix.config.target }})
+    runs-on: ${{ matrix.config.os }}
     strategy:
       fail-fast: false
-      
       matrix:
         config:
-        - name: Windows
-          os: ubuntu-latest
-          target: Win64
-
-        - name: macOS
-          os: macos-latest
-
-        - name: Android32
-          os: ubuntu-latest
-          target: Android32
-
-        - name: Android64
-          os: ubuntu-latest
-          target: Android64
-
-        - name: iOS
-          os: macos-latest
-          target: iOS
-
-    name: ${{ matrix.config.name }}
-    runs-on: ${{ matrix.config.os }}
-    continue-on-error: ${{ github.event.inputs.build_type != 'release' }}
+          - { target: Win64, os: ubuntu-latest, suffix: win, binary: .dll }
+          - { target: Android32, os: ubuntu-latest, suffix: android32, binary: .android32.so }
+          - { target: Android64, os: ubuntu-latest, suffix: android64, binary: .android64.so }
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set Release Build
-        run: echo "RELEASE_BUILD=${{ github.event.inputs.build_type == 'release' }}" >> $GITHUB_ENV
+      - name: Download the published Server API dependency
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SERVER_API_TAG: ${{ inputs.server_api_tag || vars.SERVER_API_TAG || '5.0.0' }}
+          SERVER_API_BINARY: ${{ matrix.config.binary }}
+        run: |
+          # Geode CLI checks its system temporary directory before the index.
+          cache="$RUNNER_TEMP/geode-dependencies"
+          mkdir -p "$cache"
+          gh release download --repo kararasenok-gd/slopified-server-api \
+            --pattern wunexomeow.server_api.geode --dir "$cache" -- "$SERVER_API_TAG"
+          package="$cache/wunexomeow.server_api.geode"
+          unzip -p "$package" mod.json | jq -e \
+            '.id == "wunexomeow.server_api" and (.version | ltrimstr("v")) == "5.0.0" and .geode == "6.0.0"'
+          unzip -l "$package" "wunexomeow.server_api$SERVER_API_BINARY"
+          echo "TMPDIR=$cache" >> "$GITHUB_ENV"
 
-      - name: Build the mod
+      - name: Build GDPS Switcher
+        id: switcher
         uses: hiimjasmine00/build-geode-mod@xwin
         with:
+          sdk: '6.0.0'
+          cli: v4.0.2
           bindings: geode-sdk/bindings
           bindings-ref: main
-          combine: true
-          build-config: ${{ github.event.inputs.build_type != 'release' && 'RelWithDebInfo' || 'Release' }}
+          build-config: ${{ inputs.build_type == 'release' && 'Release' || 'RelWithDebInfo' }}
           export-pdb: true
           export-symbols: true
           target: ${{ matrix.config.target }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: geode-build-${{ matrix.config.suffix }}
+          path: ${{ steps.switcher.outputs.build-output }}
+          if-no-files-found: error
 
   package:
     name: Package builds
@@ -70,6 +81,9 @@ jobs:
     steps:
       - uses: geode-sdk/build-geode-mod/combine@main
         id: build
+        with:
+          cli: v4.0.2
+          delete-artifacts: false
 
       - uses: actions/upload-artifact@v4
         with:
@@ -125,7 +139,7 @@ jobs:
         run: |
           echo "MOD_VERSION=$(jq -r '.version' mod.json)" >> $GITHUB_ENV
       - name: Create Draft Release
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
