@@ -5,7 +5,7 @@
 #include "Types.hpp"
 #include <string>
 #include <Geode/loader/Dispatch.hpp>
-#define MY_MOD_ID "km7dev.gdps-switcher"
+#define MY_MOD_ID "wunexomeow.gdps-switcher"
 
 namespace GDPSUtils {
     /**

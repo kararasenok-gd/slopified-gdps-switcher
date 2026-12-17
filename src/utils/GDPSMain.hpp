@@ -1,10 +1,11 @@
 #pragma once
 
 #include "Types.hpp"
-#include <km7dev.server_api/include/ServerAPIEvents.hpp>
+#include <Geode/loader/Event.hpp>
 
 #include <vector>
 #include <string>
+#include <memory>
 #include <mutex>
 #include <shared_mutex>
 

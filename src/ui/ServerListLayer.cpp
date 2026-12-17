@@ -6,8 +6,6 @@
 #include "utils/GDPSMain.hpp"
 #include "utils/ServerInfoManager.hpp"
 
-#include <km7dev.server_api/include/ServerAPIEvents.hpp>
-
 using namespace geode::prelude;
 
 int ServerListLayer::m_selectedServer = -1;
@@ -210,7 +208,7 @@ void ServerListLayer::onBack(cocos2d::CCObject *sender) {
     if (m_selectedServer != GDPSMain::get()->m_currentServer) {
         geode::createQuickPopup("GDPS Switcher", "Switching servers requires a restart.", "Restart later", "Restart now", [this](auto, bool now) {
             if (now) {
-                geode::utils::game::restart(true);
+                geode::utils::game::restart(true, false);
             } else {
                 cocos2d::CCDirector::get()->popSceneWithTransition(.5f, kPopTransitionFade);
             }

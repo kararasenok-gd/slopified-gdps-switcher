@@ -14,5 +14,6 @@ class MigrationManager {
         GDPSTypes::Server fromOldServer(GDPSTypes::OldServer server);
     public:
         Result<> setup();
+        static void offerOriginalImport();
         static std::string urlToFilenameSafe(std::string_view url);
 };

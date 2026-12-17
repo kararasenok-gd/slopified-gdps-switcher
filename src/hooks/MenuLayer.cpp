@@ -1,6 +1,7 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/MenuLayer.hpp>
 #include "../ui/ServerListLayer.hpp"
+#include "../utils/MigrationManager.hpp"
 #include "ui/ColorLabel.hpp"
 
 using namespace geode::prelude;
@@ -8,6 +9,7 @@ using namespace geode::prelude;
 class $modify(GDPSML, MenuLayer) {
 	bool init() {
 		if (!MenuLayer::init()) return false;
+		MigrationManager::offerOriginalImport();
 		if (auto menu = this->getChildByID("bottom-menu")) {
 			auto spr = CircleButtonSprite::createWithSpriteFrameName(
                 		"switchServer.png"_spr,

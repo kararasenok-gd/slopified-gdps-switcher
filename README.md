@@ -1,8 +1,12 @@
 # GDPS Switcher
+## This is an unofficial port of the mod. It has a different ID and is marked as incompatible with the original. DO NOT REPORT BUGS TO THE OFFICIAL REPOSITORY.
+## Also, I cannot guarantee stability; this is a "vibe-code" port.
+
 Simple mod that lets you change your game servers.
 
 ## Notes
 - GDPS Switcher doesn't create servers, only allows you to join existing ones.
+- On the first launch with an empty server list, Switcher offers to import saved servers from `km7dev.gdps-switcher`. Accepting keeps the original `gdpses` directory as `gdpses.bak` and uses a copy. Restart to load the imported selected server.
 ### Report issues [here](https://github.com/Kingminer7/gdps-switcher/issues).
 ## Features
 - Separate saves for servers

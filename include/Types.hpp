@@ -13,7 +13,12 @@
 #define GDPSTYPES_HPP
 
 #include <ranges>
+#include <cstdint>
+#include <map>
+#include <string>
 #include <utility>
+#include <vector>
+#include <matjson.hpp>
 
 namespace GDPSTypes {
 

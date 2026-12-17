@@ -3,7 +3,9 @@
 #include "Types.hpp"
 
 #include <Geode/loader/Event.hpp>
-#include <functional>
+#include <Geode/utils/async.hpp>
+#include <Geode/utils/web.hpp>
+#include <memory>
 
 class LoadDataEventData {
 private:
